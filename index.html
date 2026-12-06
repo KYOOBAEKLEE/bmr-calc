@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기초대사량 계산기 · 하루 필요 칼로리 계산 (한국인 영양소 섭취기준)</title>
+<meta name="description" content="성별·나이·키·몸무게로 기초대사량(Mifflin-St Jeor·Harris-Benedict)과 활동량에 맞는 하루 필요 칼로리를 한국인 영양소 섭취기준 공식으로 계산합니다. 다이어트 섭취 목표와 탄수화물·단백질·지방 g까지 바로 확인하세요.">
+<link rel="canonical" href="https://kyoobaeklee.github.io/bmr-calc/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="기초대사량 계산기 — 하루 필요 칼로리·다이어트 칼로리">
+<meta property="og:description" content="기초대사량과 하루 필요 열량, 감량 목표 칼로리, 탄단지 g을 한 번에. 한국인 영양소 섭취기준 공식 사용.">
+<meta property="og:url" content="https://kyoobaeklee.github.io/bmr-calc/">
+<meta property="og:locale" content="ko_KR">
+<style>
+  :root { --c:#1f6feb; --bg:#f6f8fa; --warn:#cf222e; --ok:#1a7f37; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; background:var(--bg); color:#1f2328; line-height:1.6; }
+  main { max-width:640px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.4rem; margin:8px 0 4px; }
+  h2 { font-size:1.15rem; margin-top:32px; }
+  h3 { font-size:1rem; margin:16px 0 4px; }
+  .card { background:#fff; border:1px solid #d0d7de; border-radius:12px; padding:16px; margin:16px 0; }
+  label { display:block; font-weight:600; margin:12px 0 4px; }
+  input, select { width:100%; font-size:1.1rem; padding:9px; border:1px solid #d0d7de; border-radius:8px; background:#fff; }
+  .row { display:flex; gap:8px; } .row > div { flex:1; }
+  table { width:100%; border-collapse:collapse; margin-top:12px; }
+  td, th { padding:8px 4px; border-bottom:1px solid #eaeef2; text-align:left; }
+  td:last-child, th:last-child { text-align:right; font-weight:600; }
+  tr.big td { font-size:1.2rem; color:var(--c); }
+  .sub { color:#59636e; font-size:.9rem; }
+  a.next { display:block; background:#fff; border:1px solid var(--c); border-radius:12px; padding:12px 16px; margin:8px 0; color:var(--c); font-weight:600; text-decoration:none; }
+  .src { background:#fff8e1; border:1px solid #f0d58c; border-radius:12px; padding:12px 16px; font-size:.9rem; }
+  footer { color:#59636e; font-size:.85rem; margin:32px 0; }
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9707890119479925" crossorigin="anonymous"></script>
+</head>
+<body>
+<main>
+<h1>기초대사량 계산기 (하루 필요 칼로리)</h1>
+<p class="sub">성별, 나이, 키, 몸무게, 평소 활동량을 넣으면 기초대사량과 하루에 필요한 열량(칼로리)을 바로 보여줍니다. 하루 필요 열량은 보건복지부 「한국인 영양소 섭취기준」이 쓰는 에너지필요추정량 공식으로 계산합니다. 만 19세 이상 성인용입니다.</p>
+
+<section class="card" aria-label="기초대사량 계산">
+  <div class="row">
+    <div><label for="sex">성별</label><select id="sex"><option value="m">남성</option><option value="f">여성</option></select></div>
+    <div><label for="age">만 나이 (세)</label><input id="age" type="number" min="19" max="100" step="1" value="30" inputmode="numeric"></div>
+  </div>
+  <div class="row">
+    <div><label for="cm">키 (cm)</label><input id="cm" type="number" min="120" max="230" step="0.1" value="175" inputmode="decimal"></div>
+    <div><label for="kg">몸무게 (kg)</label><input id="kg" type="number" min="30" max="250" step="0.1" value="70" inputmode="decimal"></div>
+  </div>
+  <label for="level">평소 활동량</label>
+  <select id="level">
+    <option value="0">비활동적 — 거의 앉아서 지냄</option>
+    <option value="1" selected>저활동적 — 사무직 + 가벼운 걷기 (한국 성인 대부분)</option>
+    <option value="2">활동적 — 매일 1시간 정도 걷기·운동</option>
+    <option value="3">매우 활동적 — 육체노동·매일 고강도 운동</option>
+  </select>
+  <table id="out"><tr class="big"><td>기초대사량 (Mifflin-St Jeor)</td><td>1,650kcal</td></tr></table>
+  <p class="sub" id="warn"></p>
+</section>
+
+<article>
+<h2>기초대사량과 하루 필요 열량은 다릅니다</h2>
+<p><b>기초대사량</b>은 누워서 아무것도 하지 않아도 숨 쉬고 심장이 뛰고 체온을 지키는 데 쓰는 최소한의 에너지입니다. 질병관리청 국가건강정보포털은 앉아서 지내는 시간이 많은 성인이라면 하루 소비 열량 가운데 기초대사량이 약 60~70%, 음식을 소화하는 데 약 10%, 몸을 움직이는 데 약 20~30%를 쓴다고 설명합니다. 그래서 "기초대사량만큼 먹으면 된다"가 아니라, 활동량을 더한 <b>하루 필요 열량</b>을 기준으로 식단을 짜야 합니다. 이 계산기는 두 값을 나눠서 보여줍니다.</p>
+
+<h2>어떤 공식을 쓰나요</h2>
+<h3>기초대사량: Mifflin-St Jeor 공식과 Harris-Benedict 공식</h3>
+<p>기초대사량 공식은 여러 가지가 있고 결과가 수십 kcal씩 다릅니다. 이 계산기는 가장 많이 쓰는 두 공식을 함께 적습니다.</p>
+<p>· <b>Mifflin-St Jeor (1990)</b>: 남자 = 9.99 × 몸무게(kg) + 6.25 × 키(cm) − 4.92 × 나이 + 5, 여자는 마지막 +5 대신 −161. 정상 체중과 비만인 성인 498명의 실측값으로 만든 공식입니다. 흔히 10·6.25·5로 줄여 쓰는데, 이 계산기는 원 논문 계수를 그대로 씁니다.</p>
+<p>· <b>Harris-Benedict 개정식 (Roza·Shizgal 1984)</b>: 남자 = 88.362 + 13.397 × 몸무게 + 4.799 × 키 − 5.677 × 나이, 여자 = 447.593 + 9.247 × 몸무게 + 3.098 × 키 − 4.330 × 나이. 1919년 원래 공식을 다시 맞춘 식으로, 병원·연구에서 오래 써 왔습니다.</p>
+<h3>하루 필요 열량: 한국인 영양소 섭취기준 에너지필요추정량</h3>
+<p>보건복지부와 한국영양학회는 「한국인 영양소 섭취기준」에서 성인의 하루 에너지필요추정량을 아래 공식으로 정합니다. 2020년 기준에서 정한 공식이고, 2025년 12월 개정판에서도 에너지필요추정량은 2020년과 같게 유지됐습니다.</p>
+<p>· 남자 = 662 − 9.53 × 나이 + 신체활동계수 × (15.91 × 몸무게(kg) + 539.6 × 키(m))<br>· 여자 = 354 − 6.91 × 나이 + 신체활동계수 × (9.36 × 몸무게(kg) + 726 × 키(m))</p>
+<table>
+<tr><th>활동 단계</th><th>남자 계수</th><th>여자 계수</th></tr>
+<tr><td>비활동적</td><td>1.00</td><td>1.00</td></tr>
+<tr><td>저활동적</td><td>1.11</td><td>1.12</td></tr>
+<tr><td>활동적</td><td>1.25</td><td>1.27</td></tr>
+<tr><td>매우 활동적</td><td>1.48</td><td>1.45</td></tr>
+</table>
+<p>섭취기준 해설 논문은 국내 연구 대부분에서 한국인의 활동 수준이 '저활동적'에 해당했다며, 연령별 표준 값을 낼 때 저활동적 계수를 썼다고 밝힙니다. 그래서 이 계산기의 기본값도 저활동적입니다. 해외 계산기에서 흔한 1.2·1.375·1.55 같은 '기초대사량 곱하기 활동계수' 방식과는 계수의 뜻이 다르니 섞어 쓰지 마세요.</p>
+
+<h2>2025 한국인 에너지필요추정량 (성인)</h2>
+<table>
+<tr><th>나이</th><th>남자</th><th>여자</th></tr>
+<tr><td>19~29세</td><td>2,600kcal</td><td>2,000kcal</td></tr>
+<tr><td>30~49세</td><td>2,500kcal</td><td>1,900kcal</td></tr>
+<tr><td>50~64세</td><td>2,200kcal</td><td>1,700kcal</td></tr>
+<tr><td>65~74세</td><td>2,000kcal</td><td>1,600kcal</td></tr>
+<tr><td>75세 이상</td><td>1,900kcal</td><td>1,500kcal</td></tr>
+</table>
+<p>이 표는 나이대별 표준 체격을 넣어 계산한 평균값입니다. 키와 몸무게가 표준과 다르면 위 계산기 결과가 더 내 몸에 맞습니다. 결과 표의 '같은 나이대 표준 값'과 비교해 보세요.</p>
+
+<h2>다이어트할 때 얼마나 먹어야 하나요</h2>
+<p>대한비만학회는 하루 필요 열량보다 500~1,000kcal 적게 먹는 저열량식을 건강을 해치지 않는 감량 방법으로 권하고, 하루 800kcal 이하의 초저열량식은 의학적 문제를 부를 수 있다고 경고합니다. 지방 1kg은 약 7,700kcal라서 하루 500kcal를 줄이면 1주에 약 0.5kg이 빠지는 셈입니다. 계산기는 하루 필요 열량에서 500kcal와 1,000kcal를 뺀 값을 보여주고, 그 값이 1,200kcal 아래로 내려가면 경고를 띄웁니다. 질병관리청은 감량 중 여성에게 일반적으로 권하는 섭취량을 1,200kcal로 소개합니다.</p>
+
+<h2>탄수화물·단백질·지방은 몇 g?</h2>
+<p>2025 한국인 영양소 섭취기준은 하루 열량 가운데 탄수화물 50~65%, 단백질 10~20%, 지방 15~30%를 적정 비율로 정했습니다. 2020년에는 탄수화물 55~65%, 단백질 7~20%였는데 탄수화물 하한은 내리고 단백질 하한은 올렸습니다. 탄수화물과 단백질은 1g에 4kcal, 지방은 9kcal로 나눠 g으로 바꿉니다.</p>
+
+<h2>계산 예시</h2>
+<h3>예시 1. 남자 30세, 175cm, 70kg, 저활동적</h3>
+<p>기초대사량은 Mifflin-St Jeor 1,650kcal, Harris-Benedict 1,696kcal입니다. 하루 필요 열량은 662 − 9.53 × 30 + 1.11 × (15.91 × 70 + 539.6 × 1.75) = 2,660kcal이고, 같은 나이대 표준 값 2,500kcal보다 조금 많습니다. 감량 목표는 하루 2,160kcal(−500) ~ 1,660kcal(−1,000), 탄수화물 333~432g, 단백질 67~133g, 지방 44~89g입니다.</p>
+<h3>예시 2. 여자 30세, 160cm, 55kg, 저활동적</h3>
+<p>기초대사량은 Mifflin-St Jeor 1,241kcal, Harris-Benedict 1,322kcal입니다. 하루 필요 열량은 354 − 6.91 × 30 + 1.12 × (9.36 × 55 + 726 × 1.6) = 2,024kcal이고, 감량 목표는 1,524kcal(−500)입니다. −1,000kcal로 계산하면 1,024kcal가 되어 1,200kcal 아래라는 경고가 뜹니다.</p>
+
+<h2>자주 묻는 질문</h2>
+<h3>인바디 기초대사량과 왜 다른가요?</h3>
+<p>체성분 검사기는 근육량(제지방량)으로 기초대사량을 추정하고, 이 계산기는 키·몸무게·나이로 추정합니다. 근육이 많으면 인바디 값이 더 높게 나옵니다. 어느 쪽이든 실제 측정(간접 열량계)이 아닌 추정값이라 ±10% 정도 차이는 흔합니다.</p>
+<h3>기초대사량보다 적게 먹으면 안 되나요?</h3>
+<p>기초대사량 아래로 오래 먹으면 근육이 빠지고 대사가 떨어져 요요가 오기 쉽다는 설명이 많습니다. 공식 기준으로는 위의 '하루 필요 열량 − 500~1,000kcal' 범위를 지키고, 800kcal 이하 초저열량식은 의사와 상의 없이 하지 마세요.</p>
+<h3>임신·수유 중이거나 청소년이면요?</h3>
+<p>섭취기준은 임신 중기 +340kcal, 후기 +450kcal, 수유부 +340kcal를 더하고, 3~18세는 다른 공식과 계수를 씁니다. 이 계산기는 성인 일반 공식만 계산하니, 해당되면 의사나 영양사와 상담하세요.</p>
+
+<div class="src">
+<b>기준과 출처</b> (확인일 2026-12-07)<br>
+· 에너지필요추정량 공식·신체활동계수: <a href="https://koreascience.kr/article/JAKO202108360693676.page">김은경 외, 「2020 한국인 에너지필요추정량 설정 및 앞으로의 과제」 Journal of Nutrition and Health 2021;54(6):573</a><br>
+· 2025 에너지필요추정량 표·에너지 적정비율(2025-12-31 배포): <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=275543">보건복지부 보도자료 「2025 한국인 영양소 섭취기준」(KDI 경제정보센터)</a><br>
+· Mifflin-St Jeor·Harris-Benedict(Roza·Shizgal) 계수: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9967803/">Revised Harris-Benedict Equation 논문 Table 1 (PMC)</a><br>
+· 기초대사량 60~70%·감량 중 여성 1,200kcal: <a href="https://health.kdca.go.kr/healthinfo/biz/health/ntcnInfo/healthSourc/thtimtCntnts/thtimtCntntsView.do?thtimt_cntnts_sn=39">질병관리청 국가건강정보포털 '비만'</a><br>
+· 하루 500~1,000kcal 감량·800kcal 이하 주의: <a href="https://kormedi.com/1211300/">코메디닷컴(대한비만학회 권고 인용)</a>
+</div>
+
+<h2>다른 계산기</h2>
+<a class="next" href="/bmi-calc/">내 비만도부터 확인 → BMI·비만도 계산기</a>
+<a class="next" href="/date-calc/">다이어트 D-day 세기 → 날짜·D-day 계산기</a>
+<a class="next" href="/percent-calc/">감량률 계산 → 퍼센트 계산기</a>
+<a class="next" href="/">계산기 모음 전체 보기</a>
+</article>
+
+<!-- tool-nav -->
+<nav aria-label="무료 계산기 전체" style="margin:28px 0 0;padding:14px 16px;border-top:1px solid #d0d7de;font-size:.92rem;line-height:1.9"><b>무료 계산기 전체</b><br><a href="/alba-calc/">주휴수당·알바 월급 계산기</a> · <a href="/salary-calc/">연봉 실수령액 계산기</a> · <a href="/severance-calc/">퇴직금 계산기</a> · <a href="/leave-calc/">연차 계산기</a> · <a href="/savings-calc/">예금·적금 이자 계산기</a> · <a href="/pyeong-calc/">평수 계산기</a> · <a href="/percent-calc/">퍼센트 계산기</a> · <a href="/char-count/">글자수 세기</a> · <a href="/age-calc/">만 나이 계산기</a> · <a href="/brokerage-fee/">중개수수료(복비) 계산기</a> · <a href="/date-calc/">날짜·D-day·영업일 계산기</a> · <a href="/loan-calc/">대출 이자 계산기</a> · <a href="/vat-calc/">부가세 계산기</a> · <a href="/discharge-calc/">전역일 계산기</a> · <a href="/bmi-calc/">BMI·비만도 계산기</a> · <a href="/car-tax/">자동차세 계산기</a> · <a href="/yearend-calc/">연말정산 계산기</a> · <a href="/insurance-calc/">4대보험 계산기</a> · <a href="/">계산기 모음 홈</a></nav>
+<!-- /tool-nav -->
+<footer>
+  이 계산기는 건강 정보를 위한 참고용 추정값이며 진단이나 처방이 아닙니다. 질환이 있거나 급격한 감량을 계획한다면 의사·영양사와 상담하세요. 입력한 값은 브라우저 안에서만 계산하고 어디에도 저장·전송하지 않습니다.
+</footer>
+</main>
+<img src="https://hits.sh/kyoobaeklee.github.io/bmr-calc.svg" alt="" width="1" height="1" style="position:absolute;left:-9999px">
+<script src="bmr.js"></script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var n = function (v) { return v.toLocaleString('ko-KR'); };
+function render() {
+  var sex = $('sex').value, age = +$('age').value, cm = +$('cm').value, kg = +$('kg').value, lv = +$('level').value;
+  if (!(age >= 19 && age <= 100 && cm >= 120 && cm <= 230 && kg >= 30 && kg <= 250)) { $('out').innerHTML = '<tr><td>만 19~100세, 키 120~230cm, 몸무게 30~250kg 사이로 넣어 주세요</td><td></td></tr>'; $('warn').textContent = ''; return; }
+  var x = bmr(sex, age, cm, kg, lv);
+  var rows = [['기초대사량 (Mifflin-St Jeor)', n(x.mifflin) + 'kcal', 1], ['기초대사량 (Harris-Benedict)', n(x.hb) + 'kcal'],
+    ['하루 필요 열량 (한국인 섭취기준, 계수 ' + x.pa.toFixed(2) + ')', n(x.eer) + 'kcal', 1], ['같은 나이대 표준 값 (2025)', n(x.table) + 'kcal'],
+    ['감량 목표 (−500kcal, 주 약 0.5kg)', n(x.diet[0]) + 'kcal'], ['감량 목표 (−1,000kcal, 주 약 1kg)', n(x.diet[1]) + 'kcal'],
+    ['탄수화물 (50~65%)', x.carb[0] + ' ~ ' + x.carb[1] + 'g'], ['단백질 (10~20%)', x.protein[0] + ' ~ ' + x.protein[1] + 'g'], ['지방 (15~30%)', x.fat[0] + ' ~ ' + x.fat[1] + 'g']];
+  $('out').innerHTML = rows.map(function (q) { return '<tr' + (q[2] ? ' class="big"' : '') + '><td>' + q[0] + '</td><td>' + q[1] + '</td></tr>'; }).join('');
+  $('warn').textContent = x.diet[1] < 1200 ? '감량 목표가 1,200kcal 아래로 내려갑니다. 너무 적게 먹으면 근육 손실·영양 결핍 위험이 있으니 −500kcal 쪽을 권합니다.' : '';
+}
+['sex', 'age', 'cm', 'kg', 'level'].forEach(function (id) { $(id).addEventListener('input', render); $(id).addEventListener('change', render); });
+render();
+</script>
+<p style="text-align:center;font-size:.85rem;color:#666;margin:32px 0 16px"><a href="/about.html">사이트 소개·문의</a> · <a href="/privacy.html">개인정보처리방침</a></p>
+</body>
+</html>
